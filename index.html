@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#080b14">
   <meta name="description" content="싱글플레이와 Supabase 실시간 2인 대전을 지원하는 모바일 테트리스">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TERIS">
   <title>TERIS ARCADE</title>
   <style>
     :root {
@@ -172,6 +176,82 @@
       color: #cbd5e1;
       line-height: 1.7;
     }
+    .player-progress {
+      display: grid;
+      grid-template-columns: auto minmax(120px, 1fr) auto;
+      align-items: center;
+      gap: 13px;
+      max-width: 560px;
+      margin: 0 0 18px;
+      padding: 13px 14px;
+      border: 1px solid rgba(103,232,249,.18);
+      border-radius: 13px;
+      background: rgba(2,6,23,.46);
+    }
+    .player-level small,
+    .xp-info small {
+      display: block;
+      color: var(--muted);
+      font-size: .58rem;
+      font-weight: 900;
+      letter-spacing: .09em;
+    }
+    .player-level strong {
+      color: var(--cyan);
+      font-size: 1.25rem;
+      font-weight: 1000;
+    }
+    .xp-track {
+      height: 7px;
+      margin-top: 6px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(148,163,184,.15);
+    }
+    .xp-track span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--pink));
+      transition: width .35s ease;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 16px 0;
+      text-align: left;
+    }
+    .stats-item {
+      padding: 11px;
+      border: 1px solid rgba(148,163,184,.14);
+      border-radius: 10px;
+      background: rgba(2,6,23,.42);
+    }
+    .stats-item small { display: block; color: var(--muted); font-size: .63rem; }
+    .stats-item strong { display: block; margin-top: 3px; font-size: 1.05rem; }
+    .achievement-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin: 10px 0 18px;
+      text-align: left;
+    }
+    .achievement {
+      padding: 9px;
+      border-radius: 9px;
+      color: var(--muted);
+      background: rgba(30,41,59,.55);
+      font-size: .67rem;
+      line-height: 1.35;
+    }
+    .achievement.unlocked {
+      color: #fef3c7;
+      border: 1px solid rgba(250,204,21,.25);
+      background: rgba(120,53,15,.25);
+    }
+    .stats-dialog { width: min(610px, 100%); }
 
     .field-label {
       display: block;
@@ -199,6 +279,34 @@
     }
 
     .name-row { max-width: 430px; margin-bottom: 16px; }
+    .field-help {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: .7rem;
+      line-height: 1.5;
+    }
+    .rank-option {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      max-width: 560px;
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      border: 1px solid rgba(148,163,184,.18);
+      border-radius: 12px;
+      cursor: pointer;
+      background: rgba(2,6,23,.42);
+    }
+    .rank-option input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--cyan);
+    }
+    .rank-option span { display: grid; gap: 2px; }
+    .rank-option strong { font-size: .82rem; }
+    .rank-option small { color: var(--muted); font-size: .68rem; line-height: 1.4; }
     .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -208,10 +316,11 @@
 
     .join-row {
       display: grid;
-      grid-template-columns: minmax(110px, 1fr) auto;
+      grid-template-columns: minmax(110px, 1fr) auto auto;
       gap: 8px;
       grid-column: 1 / -1;
     }
+    .scan-room-btn { white-space: nowrap; }
 
     .btn {
       min-height: 50px;
@@ -418,6 +527,73 @@
       letter-spacing: .18em;
       text-shadow: 0 0 20px rgba(250,204,21,.25);
     }
+    .qr-preview {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      margin: 14px auto 4px;
+    }
+    .qr-preview canvas {
+      width: 168px;
+      height: 168px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #fff;
+      image-rendering: pixelated;
+    }
+    .qr-preview small { color: var(--muted); font-size: .68rem; }
+    .qr-scanner {
+      position: fixed;
+      z-index: 40;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(2,6,23,.88);
+      backdrop-filter: blur(12px);
+    }
+    .qr-scanner-card {
+      width: min(500px, 100%);
+      padding: 18px;
+    }
+    .qr-scanner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .qr-scanner-head h2 { margin: 0; font-size: 1.05rem; }
+    .qr-video-wrap {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1;
+      border: 1px solid rgba(103,232,249,.42);
+      border-radius: 16px;
+      background: #02050b;
+    }
+    .qr-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .qr-video-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 16%;
+      border: 3px solid var(--cyan);
+      border-radius: 18px;
+      box-shadow: 0 0 0 999px rgba(2,6,23,.38), 0 0 24px rgba(103,232,249,.35);
+    }
+    .scanner-status {
+      min-height: 21px;
+      margin: 12px 0 0;
+      color: #cbd5e1;
+      font-size: .78rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .scanner-status.error { color: var(--danger); }
     .countdown-number {
       color: var(--cyan);
       font-size: min(32vw, 10rem);
@@ -462,13 +638,17 @@
     @media (max-width: 520px) {
       .app { padding-left: 9px; padding-right: 9px; }
       .hero { padding: 25px 18px; }
+      .player-progress { grid-template-columns: auto minmax(90px, 1fr); }
+      .player-progress .btn { grid-column: 1 / -1; width: 100%; }
       .action-grid { grid-template-columns: 1fr; }
       .join-row {
         display: flex;
+        flex-wrap: wrap;
         grid-column: auto;
       }
-      .join-row .text-input { flex: 1 1 0; width: 0; }
+      .join-row .text-input { flex: 1 1 130px; width: 0; }
       .join-row .btn { flex: 0 0 82px; padding: 0 8px; }
+      .join-row .scan-room-btn { flex: 1 0 100%; }
       .game-layout { grid-template-columns: 72px minmax(0, 1fr); }
       .stat-label { font-size: .56rem; }
       .mini-title { font-size: .56rem; }
@@ -499,11 +679,32 @@
           오락실 감성의 클래식 테트리스입니다. 혼자 최고 점수에 도전하거나,
           방 코드를 공유해 친구와 실시간 2인 대전을 시작하세요.
         </p>
+        <div class="player-progress">
+          <div class="player-level">
+            <small>PLAYER LEVEL</small>
+            <strong>Lv. <span id="playerLevel">1</span></strong>
+          </div>
+          <div class="xp-info">
+            <small id="playerXpText">0 / 400 XP</small>
+            <div class="xp-track" role="progressbar" aria-label="플레이어 레벨 진행도">
+              <span id="playerXpBar"></span>
+            </div>
+          </div>
+          <button id="statsBtn" class="btn small">통계 보기</button>
+        </div>
 
         <div class="name-row">
-          <label class="field-label" for="nickname">플레이어 이름</label>
-          <input id="nickname" class="text-input" maxlength="12" autocomplete="nickname" placeholder="이름을 입력하세요">
+          <label class="field-label" for="nickname">닉네임 (선택)</label>
+          <input id="nickname" class="text-input" minlength="2" maxlength="16" autocomplete="nickname" placeholder="랭킹·대전 참가 시 2~16자">
+          <small class="field-help">기기에 저장되며 언제든 바꿀 수 있습니다. 대전 또는 랭킹 등록 시에는 필요합니다.</small>
         </div>
+        <label class="rank-option">
+          <input id="rankOptIn" type="checkbox">
+          <span>
+            <strong>이번 판 랭킹 등록</strong>
+            <small>선택하지 않으면 이번 경기의 닉네임과 점수가 공개 랭킹에서 제외됩니다.</small>
+          </span>
+        </label>
 
         <div class="action-grid">
           <button id="soloBtn" class="btn primary">싱글 플레이</button>
@@ -511,6 +712,7 @@
           <div class="join-row">
             <input id="roomInput" class="text-input" maxlength="6" inputmode="text" placeholder="방 코드 6자리">
             <button id="joinBtn" class="btn">방 참가</button>
+            <button id="scanRoomBtn" class="btn scan-room-btn">📷 QR 스캔</button>
           </div>
         </div>
       </div>
@@ -600,10 +802,24 @@
   <div id="overlay" class="overlay hidden">
     <div id="dialog" class="panel dialog"></div>
   </div>
+  <div id="qrScanner" class="qr-scanner hidden" role="dialog" aria-modal="true" aria-labelledby="qrScannerTitle">
+    <div class="panel qr-scanner-card">
+      <div class="qr-scanner-head">
+        <h2 id="qrScannerTitle">QR 코드 스캔</h2>
+        <button id="closeQrScannerBtn" class="btn small">닫기</button>
+      </div>
+      <div class="qr-video-wrap">
+        <video id="qrVideo" playsinline muted></video>
+      </div>
+      <p id="qrScannerStatus" class="scanner-status" aria-live="polite">카메라를 준비하는 중입니다.</p>
+    </div>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2.111.0";
+    import QRCode from "https://esm.sh/qrcode@1.5.4";
+    import jsQR from "https://esm.sh/jsqr@1.4.0";
 
     const SUPABASE_URL = "https://nkeeayhodmauifevmaga.supabase.co";
     const SUPABASE_KEY = "sb_publishable_u7M3MApb_n-h-5gAUe4rTg_fN2kj4yW";
@@ -879,9 +1095,10 @@
     }
 
     class RealtimeRoom {
-      constructor(code, playerName, handlers) {
+      constructor(code, playerName, rankOptIn, handlers) {
         this.code = code;
         this.playerName = playerName;
+        this.rankOptIn = rankOptIn;
         this.handlers = handlers;
         this.playerId = crypto.randomUUID();
         this.joinedAt = Date.now();
@@ -941,7 +1158,8 @@
           name: this.playerName,
           joinedAt: this.joinedAt,
           ready: this.ready,
-          playing: this.started
+          playing: this.started,
+          rankOptIn: this.rankOptIn
         });
       }
 
@@ -1016,11 +1234,172 @@
     let audioContext = null;
     let finished = false;
     let scoreSaved = false;
+    let rankThisGame = false;
     let toastTimer = 0;
+    let qrStream = null;
+    let qrScanFrame = 0;
+    let qrScanning = false;
+    let qrDetector = null;
+    let matchStartedAt = 0;
+    let matchTetrises = 0;
+    const qrScanCanvas = document.createElement("canvas");
+    const qrScanContext = qrScanCanvas.getContext("2d", { willReadFrequently: true });
+    const PLAYER_STATS_KEY = "teris-player-stats-v1";
+    const EMPTY_STATS = {
+      xp: 0,
+      games: 0,
+      soloGames: 0,
+      versusGames: 0,
+      versusWins: 0,
+      versusLosses: 0,
+      currentWinStreak: 0,
+      bestWinStreak: 0,
+      bestScore: 0,
+      highestGameLevel: 1,
+      totalLines: 0,
+      tetrises: 0,
+      playSeconds: 0
+    };
+    let playerStats = loadPlayerStats();
+
+    function loadPlayerStats() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PLAYER_STATS_KEY) || "{}");
+        return Object.fromEntries(Object.entries(EMPTY_STATS).map(([key, fallback]) => [
+          key,
+          Number.isFinite(Number(saved[key])) ? Math.max(0, Math.floor(Number(saved[key]))) : fallback
+        ]));
+      } catch {
+        return { ...EMPTY_STATS };
+      }
+    }
+
+    function playerLevelForXp(xp) {
+      return Math.floor(Math.sqrt(Math.max(0, xp) / 400)) + 1;
+    }
+
+    function xpFloorForLevel(level) {
+      return 400 * Math.pow(Math.max(0, level - 1), 2);
+    }
+
+    function updatePlayerProgress() {
+      const level = playerLevelForXp(playerStats.xp);
+      const floor = xpFloorForLevel(level);
+      const ceiling = xpFloorForLevel(level + 1);
+      const progress = ceiling > floor ? (playerStats.xp - floor) / (ceiling - floor) : 0;
+      $("#playerLevel").textContent = level;
+      $("#playerXpText").textContent = `${(playerStats.xp - floor).toLocaleString()} / ${(ceiling - floor).toLocaleString()} XP`;
+      $("#playerXpBar").style.width = `${Math.max(0, Math.min(100, progress * 100))}%`;
+      $("#playerXpBar").parentElement.setAttribute("aria-valuenow", Math.round(progress * 100));
+    }
+
+    function formatPlayTime(seconds) {
+      if (seconds < 60) return `${seconds}초`;
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      return hours ? `${hours}시간 ${minutes}분` : `${minutes}분`;
+    }
+
+    function unlockedAchievements() {
+      return [
+        { icon: "🎮", name: "첫 시작", unlocked: playerStats.games >= 1 },
+        { icon: "🧱", name: "100줄 삭제", unlocked: playerStats.totalLines >= 100 },
+        { icon: "⚡", name: "테트리스 10회", unlocked: playerStats.tetrises >= 10 },
+        { icon: "🏆", name: "대전 5승", unlocked: playerStats.versusWins >= 5 },
+        { icon: "🔥", name: "3연승", unlocked: playerStats.bestWinStreak >= 3 },
+        { icon: "💯", name: "5만점", unlocked: playerStats.bestScore >= 50000 }
+      ];
+    }
+
+    function showStats() {
+      const level = playerLevelForXp(playerStats.xp);
+      showOverlay(`
+        <p class="dialog-kicker">PLAYER RECORD</p>
+        <h2>Lv. ${level} 통계</h2>
+        <p>랭킹 등록 여부와 관계없이 이 기기에만 저장되는 개인 기록입니다.</p>
+        <div class="stats-grid">
+          <div class="stats-item"><small>총 플레이</small><strong>${playerStats.games.toLocaleString()}판</strong></div>
+          <div class="stats-item"><small>누적 XP</small><strong>${playerStats.xp.toLocaleString()}</strong></div>
+          <div class="stats-item"><small>최고 점수</small><strong>${playerStats.bestScore.toLocaleString()}</strong></div>
+          <div class="stats-item"><small>최고 게임 레벨</small><strong>LV.${playerStats.highestGameLevel}</strong></div>
+          <div class="stats-item"><small>누적 삭제 줄</small><strong>${playerStats.totalLines.toLocaleString()}</strong></div>
+          <div class="stats-item"><small>테트리스</small><strong>${playerStats.tetrises.toLocaleString()}회</strong></div>
+          <div class="stats-item"><small>대전 승 / 패</small><strong>${playerStats.versusWins} / ${playerStats.versusLosses}</strong></div>
+          <div class="stats-item"><small>현재 / 최고 연승</small><strong>${playerStats.currentWinStreak} / ${playerStats.bestWinStreak}</strong></div>
+          <div class="stats-item"><small>싱글 플레이</small><strong>${playerStats.soloGames}판</strong></div>
+          <div class="stats-item"><small>플레이 시간</small><strong>${formatPlayTime(playerStats.playSeconds)}</strong></div>
+        </div>
+        <div class="achievement-list">
+          ${unlockedAchievements().map((item) => `
+            <div class="achievement ${item.unlocked ? "unlocked" : ""}">
+              ${item.icon} ${item.name} · ${item.unlocked ? "달성" : "미달성"}
+            </div>
+          `).join("")}
+        </div>
+        <div class="dialog-actions">
+          <button id="closeStatsBtn" class="btn primary">닫기</button>
+          <button id="resetStatsBtn" class="btn">통계 초기화</button>
+        </div>
+      `);
+      dialog.classList.add("stats-dialog");
+      $("#closeStatsBtn").onclick = hideOverlay;
+      $("#resetStatsBtn").onclick = () => {
+        if (!confirm("이 기기에 저장된 레벨과 통계를 모두 초기화할까요?")) return;
+        playerStats = { ...EMPTY_STATS };
+        localStorage.removeItem(PLAYER_STATS_KEY);
+        updatePlayerProgress();
+        hideOverlay();
+        showToast("개인 레벨과 통계를 초기화했습니다.");
+      };
+    }
+
+    function recordGameResult(won) {
+      const duration = matchStartedAt ? Math.max(0, Math.round((Date.now() - matchStartedAt) / 1000)) : 0;
+      const earnedXp = Math.max(20, Math.floor(game.score / 100) + game.lines * 8 + (won ? 120 : 0));
+      playerStats.games++;
+      playerStats.xp += earnedXp;
+      playerStats.bestScore = Math.max(playerStats.bestScore, Math.floor(game.score));
+      playerStats.highestGameLevel = Math.max(playerStats.highestGameLevel, game.level);
+      playerStats.totalLines += game.lines;
+      playerStats.tetrises += matchTetrises;
+      playerStats.playSeconds += duration;
+      if (gameMode === "solo") {
+        playerStats.soloGames++;
+      } else {
+        playerStats.versusGames++;
+        if (won) {
+          playerStats.versusWins++;
+          playerStats.currentWinStreak++;
+          playerStats.bestWinStreak = Math.max(playerStats.bestWinStreak, playerStats.currentWinStreak);
+        } else {
+          playerStats.versusLosses++;
+          playerStats.currentWinStreak = 0;
+        }
+      }
+      localStorage.setItem(PLAYER_STATS_KEY, JSON.stringify(playerStats));
+      updatePlayerProgress();
+      return earnedXp;
+    }
+
+    function nicknameValue() {
+      const value = $("#nickname").value.trim().replace(/\s+/g, " ");
+      return value.slice(0, 16);
+    }
 
     function playerName() {
-      const value = $("#nickname").value.trim().replace(/\s+/g, " ");
-      return value.slice(0, 12) || "PLAYER";
+      return nicknameValue() || "PLAYER";
+    }
+
+    function prepareMatch(online) {
+      const nickname = nicknameValue();
+      if ((online || $("#rankOptIn").checked) && (nickname.length < 2 || nickname.length > 16)) {
+        showToast(online ? "대전 닉네임을 2~16자로 입력하세요." : "랭킹 등록용 닉네임을 2~16자로 입력하세요.");
+        $("#nickname").focus();
+        return false;
+      }
+      rankThisGame = $("#rankOptIn").checked;
+      $("#rankOptIn").checked = false;
+      return true;
     }
 
     function showToast(message) {
@@ -1032,11 +1411,156 @@
     }
 
     function showOverlay(html) {
+      dialog.classList.remove("stats-dialog");
       dialog.innerHTML = html;
       overlay.classList.remove("hidden");
     }
 
     function hideOverlay() { overlay.classList.add("hidden"); }
+
+    function extractRoomCode(value) {
+      const raw = String(value || "").trim();
+      const direct = raw.toUpperCase();
+      if (/^[A-Z0-9]{6}$/.test(direct)) return direct;
+      try {
+        const url = new URL(raw, location.href);
+        const code = String(url.searchParams.get("room") || "").trim().toUpperCase();
+        return /^[A-Z0-9]{6}$/.test(code) ? code : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function roomLink(code) {
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("room", code);
+      return url.toString();
+    }
+
+    async function renderRoomQr(code) {
+      const canvas = $("#roomQrCanvas");
+      if (!canvas) return;
+      try {
+        await QRCode.toCanvas(canvas, roomLink(code), {
+          width: 184,
+          margin: 1,
+          errorCorrectionLevel: "M",
+          color: { dark: "#07111f", light: "#ffffff" }
+        });
+        canvas.setAttribute("aria-label", `방 ${code} 참가 QR 코드`);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    async function shareRoom(code) {
+      const url = roomLink(code);
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "TERIS ARCADE 대전 참가", text: `방 코드: ${code}`, url });
+        } else {
+          await navigator.clipboard.writeText(url);
+          showToast("방 참가 링크를 복사했습니다.");
+        }
+      } catch (error) {
+        if (error?.name !== "AbortError") showToast("공유하지 못했습니다. 방 코드를 직접 보내 주세요.");
+      }
+    }
+
+    function setQrStatus(message, isError = false) {
+      $("#qrScannerStatus").textContent = message;
+      $("#qrScannerStatus").classList.toggle("error", isError);
+    }
+
+    function stopQrScanner() {
+      qrScanning = false;
+      cancelAnimationFrame(qrScanFrame);
+      qrScanFrame = 0;
+      if (qrStream) {
+        qrStream.getTracks().forEach((track) => track.stop());
+        qrStream = null;
+      }
+      const video = $("#qrVideo");
+      video.pause();
+      video.srcObject = null;
+      $("#qrScanner").classList.add("hidden");
+    }
+
+    function acceptScannedRoom(value) {
+      const code = extractRoomCode(value);
+      if (!code) return false;
+      $("#roomInput").value = code;
+      stopQrScanner();
+      $("#roomInput").focus();
+      showToast(`${code} 방을 찾았습니다. 닉네임과 랭킹 설정을 확인하세요.`);
+      return true;
+    }
+
+    async function scanQrFrame() {
+      if (!qrScanning) return;
+      const video = $("#qrVideo");
+      try {
+        if (qrDetector) {
+          const results = await qrDetector.detect(video);
+          if (results.some((result) => acceptScannedRoom(result.rawValue))) return;
+        } else if (video.videoWidth && qrScanContext) {
+          qrScanCanvas.width = video.videoWidth;
+          qrScanCanvas.height = video.videoHeight;
+          qrScanContext.drawImage(video, 0, 0, qrScanCanvas.width, qrScanCanvas.height);
+          const image = qrScanContext.getImageData(0, 0, qrScanCanvas.width, qrScanCanvas.height);
+          const result = jsQR(image.data, image.width, image.height, { inversionAttempts: "attemptBoth" });
+          if (result && acceptScannedRoom(result.data)) return;
+        }
+      } catch (error) {
+        console.debug("QR scan retry", error);
+      }
+      qrScanFrame = requestAnimationFrame(scanQrFrame);
+    }
+
+    async function startQrScanner() {
+      if (qrScanning) return;
+      const scanner = $("#qrScanner");
+      scanner.classList.remove("hidden");
+      setQrStatus("카메라 권한을 허용해 주세요.");
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setQrStatus("이 브라우저는 카메라를 지원하지 않습니다. 방 코드를 직접 입력해 주세요.", true);
+        return;
+      }
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        });
+        const video = $("#qrVideo");
+        video.srcObject = qrStream;
+        await video.play();
+        qrDetector = null;
+        if ("BarcodeDetector" in window) {
+          try {
+            const formats = await window.BarcodeDetector.getSupportedFormats();
+            if (formats.includes("qr_code")) qrDetector = new window.BarcodeDetector({ formats: ["qr_code"] });
+          } catch {}
+        }
+        qrScanning = true;
+        setQrStatus("QR 코드를 네모 안에 맞춰 주세요. 영상은 저장되지 않습니다.");
+        scanQrFrame();
+      } catch (error) {
+        stopQrScanner();
+        scanner.classList.remove("hidden");
+        setQrStatus(
+          error?.name === "NotAllowedError"
+            ? "카메라 권한이 거부되었습니다. 권한을 허용하거나 방 코드를 직접 입력해 주세요."
+            : "카메라를 열 수 없습니다. 다른 앱이 카메라를 사용 중인지 확인해 주세요.",
+          true
+        );
+      }
+    }
 
     function beep(frequency = 420, duration = .045, volume = .035) {
       if (!soundEnabled) return;
@@ -1055,6 +1579,7 @@
     }
 
     function startSolo() {
+      if (!prepareMatch(false)) return;
       gameMode = "solo";
       room = null;
       opponentState = null;
@@ -1073,6 +1598,7 @@
     async function joinRoom(rawCode) {
       const code = rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
       if (code.length !== 6) return showToast("방 코드 6자리를 입력하세요.");
+      if (!prepareMatch(true)) return;
       gameMode = "versus";
       enterGame();
       $("#opponentCard").classList.remove("hidden");
@@ -1084,7 +1610,7 @@
         <p>Supabase 실시간 채널에 접속하고 있습니다.</p>
       `);
 
-      room = new RealtimeRoom(code, playerName(), {
+      room = new RealtimeRoom(code, playerName(), rankThisGame, {
         presence: updateRoomPresence,
         start: (payload) => {
           room.started = true;
@@ -1129,18 +1655,25 @@
         <p class="dialog-kicker">BATTLE ROOM</p>
         <h2>${opponent ? "상대 입장!" : "친구 대기 중"}</h2>
         <div class="room-code">${code}</div>
+        <div class="qr-preview">
+          <canvas id="roomQrCanvas" width="184" height="184" role="img"></canvas>
+          <small>카메라로 스캔하면 방 코드가 자동 입력됩니다.</small>
+        </div>
         <p>${opponent ? `${escapeHtml(opponent.name)} 님과 연결되었습니다.` : "이 방 코드를 친구에게 보내세요."}<br>
         ${myReady ? "준비 완료 · 상대를 기다리는 중입니다." : "두 명 모두 준비하면 동시에 시작합니다."}</p>
         <div class="dialog-actions">
           <button id="copyRoomBtn" class="btn">코드 복사</button>
+          <button id="shareRoomBtn" class="btn">QR · 링크 공유</button>
           <button id="readyBtn" class="btn primary" ${myReady ? "disabled" : ""}>${myReady ? "준비 완료" : "준비"}</button>
           <button id="cancelRoomBtn" class="btn">나가기</button>
         </div>
       `);
+      renderRoomQr(code);
       $("#copyRoomBtn").onclick = async () => {
         await navigator.clipboard?.writeText(code).catch(() => {});
         showToast("방 코드를 복사했습니다.");
       };
+      $("#shareRoomBtn").onclick = () => shareRoom(code);
       $("#readyBtn").onclick = async () => {
         $("#readyBtn").disabled = true;
         $("#readyBtn").textContent = "준비 완료";
@@ -1161,6 +1694,8 @@
       gameScreen.classList.remove("hidden");
       finished = false;
       scoreSaved = false;
+      matchTetrises = 0;
+      matchStartedAt = 0;
       gravityAccumulator = 0;
       opponentState = null;
       renderAll();
@@ -1171,6 +1706,7 @@
         const left = startAt - Date.now();
         if (left <= 0) {
           hideOverlay();
+          matchStartedAt = Date.now();
           game.start(seed);
           lastFrame = performance.now();
           cancelAnimationFrame(animationId);
@@ -1205,6 +1741,7 @@
 
     function handleGameEvent(event) {
       if (event.type === "lock") {
+        if (event.cleared === 4) matchTetrises++;
         beep(event.cleared ? 610 + event.cleared * 100 : 190, event.cleared ? .1 : .035, .04);
         if (event.attack > 0 && room) {
           room.send("attack", { lines: event.attack });
@@ -1235,14 +1772,22 @@
       game.running = false;
       cancelAnimationFrame(animationId);
       if (won) game.score += 1000;
-      await saveScore();
+      const earnedXp = recordGameResult(won);
+      const rankingStatus = await saveScore();
       const title = gameMode === "versus" ? (won ? "승리!" : "패배") : "게임 오버";
       const message = won ? "상대보다 오래 버텼습니다. 승리 보너스 1,000점!" : `${game.lines}줄을 지우고 레벨 ${game.level}까지 도달했습니다.`;
+      const rankingMessage = {
+        saved: "점수가 Supabase 공개 랭킹에 저장되었습니다.",
+        excluded: "선택에 따라 이번 판은 공개 랭킹에서 제외되었습니다.",
+        empty: "점수가 없어 공개 랭킹에 등록되지 않았습니다.",
+        failed: "랭킹 저장에 실패했지만 게임 결과에는 영향이 없습니다.",
+        unchanged: ""
+      }[rankingStatus];
       showOverlay(`
         <p class="dialog-kicker">${gameMode === "versus" ? "BATTLE RESULT" : "FINAL SCORE"}</p>
         <h2>${title}</h2>
         <div class="room-code">${game.score.toLocaleString()}</div>
-        <p>${message}<br>점수가 Supabase 랭킹에 저장되었습니다.</p>
+        <p>${message}<br>개인 진행도에 ${earnedXp.toLocaleString()} XP를 획득했습니다.<br>${rankingMessage}</p>
         <div class="dialog-actions">
           ${gameMode === "solo" ? '<button id="retryBtn" class="btn primary">다시 하기</button>' : ""}
           <button id="homeBtn" class="btn">메인으로</button>
@@ -1253,8 +1798,10 @@
     }
 
     async function saveScore() {
-      if (scoreSaved || game.score <= 0) return;
+      if (scoreSaved) return "unchanged";
       scoreSaved = true;
+      if (!rankThisGame) return "excluded";
+      if (game.score <= 0) return "empty";
       const { error } = await supabase.from("tetris_scores").insert({
         player_name: playerName(),
         score: Math.max(0, Math.floor(game.score)),
@@ -1265,7 +1812,9 @@
       if (error) {
         console.error(error);
         showToast("랭킹 저장에 실패했습니다.");
+        return "failed";
       }
+      return "saved";
     }
 
     async function loadRanking(mode = "all") {
@@ -1304,6 +1853,7 @@
     }
 
     async function leaveToHome() {
+      stopQrScanner();
       cancelAnimationFrame(animationId);
       game.running = false;
       finished = true;
@@ -1500,8 +2050,14 @@
     });
 
     $("#soloBtn").onclick = startSolo;
+    $("#statsBtn").onclick = showStats;
     $("#createBtn").onclick = createRoom;
     $("#joinBtn").onclick = () => joinRoom($("#roomInput").value);
+    $("#scanRoomBtn").onclick = startQrScanner;
+    $("#closeQrScannerBtn").onclick = stopQrScanner;
+    $("#qrScanner").addEventListener("click", (event) => {
+      if (event.target === $("#qrScanner")) stopQrScanner();
+    });
     $("#roomInput").addEventListener("input", (event) => {
       event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     });
@@ -1532,9 +2088,26 @@
 
     const savedName = localStorage.getItem("teris-player-name");
     if (savedName) $("#nickname").value = savedName;
-    $("#nickname").addEventListener("change", () => localStorage.setItem("teris-player-name", playerName()));
-    window.addEventListener("beforeunload", () => room?.leave());
+    $("#nickname").addEventListener("change", () => {
+      const nickname = nicknameValue();
+      if (nickname) localStorage.setItem("teris-player-name", nickname);
+      else localStorage.removeItem("teris-player-name");
+    });
+    const deepLinkedRoom = extractRoomCode(new URL(location.href).searchParams.get("room"));
+    if (deepLinkedRoom) {
+      $("#roomInput").value = deepLinkedRoom;
+      showToast(`${deepLinkedRoom} 방 코드가 입력되었습니다. 닉네임과 랭킹 설정을 확인하세요.`);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopQrScanner();
+    });
+    window.addEventListener("pagehide", stopQrScanner);
+    window.addEventListener("beforeunload", () => {
+      stopQrScanner();
+      room?.leave();
+    });
     renderAll();
+    updatePlayerProgress();
     loadRanking();
   </script>
 </body>

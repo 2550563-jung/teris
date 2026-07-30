@@ -1,0 +1,18 @@
+{
+  "name": "TERIS ARCADE",
+  "short_name": "TERIS",
+  "description": "싱글플레이와 Supabase 실시간 2인 대전을 지원하는 모바일 테트리스",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080b14",
+  "theme_color": "#080b14",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

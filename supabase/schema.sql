@@ -4,7 +4,7 @@
 create table if not exists public.tetris_scores (
   id bigint generated always as identity primary key,
   player_name text not null
-    check (char_length(player_name) between 1 and 12),
+    check (char_length(player_name) between 1 and 16),
   score integer not null
     check (score between 0 and 99999999),
   lines integer not null
@@ -37,7 +37,7 @@ create policy "Anyone can submit a valid tetris score"
   for insert
   to anon, authenticated
   with check (
-    char_length(player_name) between 1 and 12
+    char_length(player_name) between 1 and 16
     and score between 0 and 99999999
     and lines between 0 and 9999
     and level between 1 and 999
