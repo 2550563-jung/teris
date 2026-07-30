@@ -476,11 +476,21 @@
       gap: 8px;
       width: min(560px, 100%);
       margin: 12px auto 0;
+      padding: 8px;
+      border: 1px solid rgba(103,232,249,.22);
+      border-radius: 16px;
+      background: rgba(8,11,20,.92);
+      box-shadow: 0 12px 36px rgba(0,0,0,.38);
       user-select: none;
     }
     .touch-btn {
       min-height: 54px;
       padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
       color: var(--text);
       border: 1px solid rgba(148,163,184,.22);
       border-radius: 13px;
@@ -490,7 +500,14 @@
       font-weight: 1000;
       touch-action: manipulation;
     }
+    .touch-btn small {
+      color: var(--muted);
+      font-size: .58rem;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
     .touch-btn.accent { color: #041118; border: 0; background: var(--cyan); }
+    .touch-btn.accent small { color: rgba(4,17,24,.72); }
     .touch-btn.wide { grid-column: span 2; font-size: .78rem; }
 
     .overlay {
@@ -625,7 +642,6 @@
       .stat-value { font-size: 1rem; }
       .opponent-card { grid-column: 1 / -1; width: min(220px, 54vw); justify-self: center; }
       .help { display: none; }
-      .touch-controls { display: grid; }
     }
 
     @media (max-width: 520px) {
@@ -649,6 +665,22 @@
       .connection { max-width: 102px; font-size: .65rem; }
       .touch-controls { gap: 6px; }
       .touch-btn { min-height: 50px; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      #gameScreen { padding-bottom: 138px; }
+      .touch-controls {
+        display: grid;
+        position: fixed;
+        z-index: 18;
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+        left: max(8px, env(safe-area-inset-left));
+        width: auto;
+        max-width: 620px;
+        margin: 0 auto;
+        backdrop-filter: blur(12px);
+      }
     }
   </style>
 </head>
@@ -776,14 +808,14 @@
       </div>
 
       <div class="touch-controls" aria-label="모바일 조작">
-        <button class="touch-btn" data-action="left" aria-label="왼쪽">◀</button>
-        <button class="touch-btn" data-action="rotateLeft" aria-label="왼쪽 회전">↺</button>
-        <button class="touch-btn accent" data-action="hardDrop" aria-label="바로 내리기">▼</button>
-        <button class="touch-btn" data-action="rotate" aria-label="오른쪽 회전">↻</button>
-        <button class="touch-btn" data-action="right" aria-label="오른쪽">▶</button>
-        <button class="touch-btn wide" data-action="hold">HOLD</button>
-        <button class="touch-btn" data-action="down" aria-label="한 칸 내리기">▽</button>
-        <button class="touch-btn wide" data-action="pause">PAUSE</button>
+        <button class="touch-btn" data-action="left" aria-label="왼쪽"><span aria-hidden="true">◀</span><small>왼쪽</small></button>
+        <button class="touch-btn" data-action="rotateLeft" aria-label="왼쪽 회전"><span aria-hidden="true">↺</span><small>왼쪽 회전</small></button>
+        <button class="touch-btn accent" data-action="hardDrop" aria-label="바로 내리기"><span aria-hidden="true">⤓</span><small>바로 내리기</small></button>
+        <button class="touch-btn" data-action="rotate" aria-label="오른쪽 회전"><span aria-hidden="true">↻</span><small>오른쪽 회전</small></button>
+        <button class="touch-btn" data-action="right" aria-label="오른쪽"><span aria-hidden="true">▶</span><small>오른쪽</small></button>
+        <button class="touch-btn wide" data-action="hold"><span>HOLD</span><small>보관</small></button>
+        <button class="touch-btn" data-action="down" aria-label="한 칸 내리기"><span aria-hidden="true">▼</span><small>아래</small></button>
+        <button class="touch-btn wide" data-action="pause"><span>PAUSE</span><small>일시정지</small></button>
       </div>
     </section>
   </main>
