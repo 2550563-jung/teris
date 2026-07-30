@@ -245,6 +245,14 @@
       background: rgba(120,53,15,.25);
     }
     .stats-dialog { width: min(610px, 100%); }
+    .stats-close-top {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      display: block;
+      margin: 0 0 4px auto;
+      background: rgba(30,41,59,.96);
+    }
 
     .field-label {
       display: block;
@@ -517,12 +525,19 @@
       display: grid;
       place-items: center;
       padding: 20px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: rgba(2,6,23,.76);
       backdrop-filter: blur(10px);
     }
     .dialog {
       width: min(430px, 100%);
+      max-height: calc(100vh - 40px);
+      max-height: calc(100dvh - 40px);
       padding: 28px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
       text-align: center;
     }
     .dialog-kicker { margin: 0 0 6px; color: var(--cyan); font-size: .72rem; font-weight: 1000; letter-spacing: .16em; }
@@ -665,6 +680,32 @@
       .connection { max-width: 102px; font-size: .65rem; }
       .touch-controls { gap: 6px; }
       .touch-btn { min-height: 50px; }
+    }
+
+    @media (max-height: 700px) {
+      .overlay {
+        place-items: start center;
+        padding: 10px;
+      }
+      .dialog {
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
+        padding: 18px;
+      }
+      .dialog p { margin: 8px 0 12px; }
+      .stats-grid { gap: 6px; margin: 10px 0; }
+      .stats-item { padding: 8px; }
+      .achievement-list { gap: 5px; margin: 8px 0 12px; }
+      .achievement { padding: 7px; }
+    }
+
+    @media (orientation: landscape) and (max-height: 600px) and (min-width: 600px) {
+      .stats-dialog .stats-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .stats-dialog .achievement-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
     @media (hover: none) and (pointer: coarse) {
@@ -1335,6 +1376,7 @@
     function showStats() {
       const level = playerLevelForXp(playerStats.xp);
       showOverlay(`
+        <button id="closeStatsTopBtn" class="btn small stats-close-top">닫기</button>
         <p class="dialog-kicker">PLAYER RECORD</p>
         <h2>Lv. ${level} 통계</h2>
         <p>랭킹 등록 여부와 관계없이 이 기기에만 저장되는 개인 기록입니다.</p>
@@ -1363,6 +1405,7 @@
         </div>
       `);
       dialog.classList.add("stats-dialog");
+      $("#closeStatsTopBtn").onclick = hideOverlay;
       $("#closeStatsBtn").onclick = hideOverlay;
       $("#resetStatsBtn").onclick = () => {
         if (!confirm("이 기기에 저장된 레벨과 통계를 모두 초기화할까요?")) return;
