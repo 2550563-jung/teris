@@ -8,8 +8,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="TERIS">
-  <title>TERIS ARCADE</title>
+  <meta name="apple-mobile-web-app-title" content="teris jw">
+  <title>teris jw</title>
   <style>
     :root {
       color-scheme: dark;
@@ -146,14 +146,6 @@
     .topbar > * { min-width: 0; }
 
     .hero { padding: clamp(24px, 5vw, 56px); }
-    .eyebrow {
-      margin: 0 0 10px;
-      color: var(--cyan);
-      font-size: .76rem;
-      font-weight: 900;
-      letter-spacing: .18em;
-    }
-
     h1 {
       max-width: 650px;
       margin: 0;
@@ -666,18 +658,16 @@
         <span class="brand-mark" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </span>
-        TERIS ARCADE
+        teris jw
       </div>
       <div id="connection" class="connection">SUPABASE 연결 중</div>
     </header>
 
     <section id="homeScreen" class="home-grid">
       <div class="panel hero">
-        <p class="eyebrow">CLASSIC BLOCK BATTLE</p>
-        <h1>쌓고, 지우고,<br><span class="gradient-text">끝까지 버텨라.</span></h1>
+        <h1><span class="gradient-text">teris jw</span></h1>
         <p class="hero-copy">
-          오락실 감성의 클래식 테트리스입니다. 혼자 최고 점수에 도전하거나,
-          방 코드를 공유해 친구와 실시간 2인 대전을 시작하세요.
+          혼자 최고 점수에 도전하거나, 방 코드·QR로 친구와 실시간 2인 대전을 시작하세요.
         </p>
         <div class="player-progress">
           <div class="player-level">
@@ -1459,7 +1449,7 @@
       const url = roomLink(code);
       try {
         if (navigator.share) {
-          await navigator.share({ title: "TERIS ARCADE 대전 참가", text: `방 코드: ${code}`, url });
+          await navigator.share({ title: "teris jw 대전 참가", text: `방 코드: ${code}`, url });
         } else {
           await navigator.clipboard.writeText(url);
           showToast("방 참가 링크를 복사했습니다.");

@@ -1,6 +1,6 @@
 {
-  "name": "TERIS ARCADE",
-  "short_name": "TERIS",
+  "name": "teris jw",
+  "short_name": "teris jw",
   "description": "싱글플레이와 Supabase 실시간 2인 대전을 지원하는 모바일 테트리스",
   "start_url": "./",
   "scope": "./",
