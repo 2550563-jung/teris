@@ -843,7 +843,7 @@
             <b>키보드</b><br>
             ← → 이동 · ↓ 내리기 · ↑/X 회전<br>
             Z 반대 회전 · Space 바로 내리기<br>
-            C 홀드 · P 일시정지
+            C 홀드 · Esc/P 일시정지·이어하기
           </div>
         </aside>
       </div>
@@ -1817,8 +1817,8 @@
           showOverlay(`
             <p class="dialog-kicker">PAUSED</p>
             <h2>일시정지</h2>
-            <p>준비되면 계속하세요.</p>
-            <button id="resumeBtn" class="btn primary">계속하기</button>
+            <p>Esc 키를 다시 누르거나 아래 버튼으로 이어서 플레이하세요.</p>
+            <button id="resumeBtn" class="btn primary">이어하기</button>
           `);
           $("#resumeBtn").onclick = () => { game.togglePause(); hideOverlay(); };
         } else hideOverlay();
@@ -2067,10 +2067,12 @@
       const map = {
         ArrowLeft: "left", ArrowRight: "right", ArrowDown: "down",
         ArrowUp: "rotate", x: "rotate", X: "rotate", z: "rotateLeft", Z: "rotateLeft",
-        " ": "hardDrop", c: "hold", C: "hold", p: "pause", P: "pause"
+        " ": "hardDrop", c: "hold", C: "hold",
+        Escape: "pause", p: "pause", P: "pause"
       };
       const action = map[event.key];
       if (action) {
+        if (action === "pause" && event.repeat) return;
         event.preventDefault();
         doAction(action);
       }
