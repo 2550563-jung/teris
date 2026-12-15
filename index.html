@@ -335,6 +335,7 @@
       transition: transform .12s, filter .2s, border-color .2s;
     }
 
+    [data-hub]:has(+ #homeScreen.hidden) { display: none !important; }
     .btn:hover { filter: brightness(1.13); border-color: rgba(103,232,249,.5); }
     .btn:active { transform: translateY(2px) scale(.985); }
     .btn.primary {
@@ -734,6 +735,8 @@
       </div>
       <div id="connection" class="connection">SUPABASE 연결 중</div>
     </header>
+
+    <a class="btn small" data-hub href="https://2550563-jung.github.io/game/" style="display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;margin-bottom:12px">← 게임 모음</a>
 
     <section id="homeScreen" class="home-grid">
       <div class="panel hero">
