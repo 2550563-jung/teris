@@ -21,7 +21,7 @@ create index if not exists tetris_scores_ranking_idx
 
 alter table public.tetris_scores enable row level security;
 
-grant select, insert on table public.tetris_scores to anon, authenticated;
+grant select on table public.tetris_scores to anon, authenticated;
 grant usage, select on sequence public.tetris_scores_id_seq to anon, authenticated;
 
 drop policy if exists "Anyone can read tetris rankings" on public.tetris_scores;
@@ -31,18 +31,10 @@ create policy "Anyone can read tetris rankings"
   to anon, authenticated
   using (true);
 
+-- 점수 올리기는 게임 모음 계정으로 로그인한 사람만, public.hub_legacy_submit 함수로 합니다.
+-- (이름 = 게임 모음 아이디라서 겹치지 않음. 게임 모음 공용 골드도 함께 지급)
 drop policy if exists "Anyone can submit a valid tetris score" on public.tetris_scores;
-create policy "Anyone can submit a valid tetris score"
-  on public.tetris_scores
-  for insert
-  to anon, authenticated
-  with check (
-    char_length(player_name) between 1 and 16
-    and score between 0 and 99999999
-    and lines between 0 and 9999
-    and level between 1 and 999
-    and mode in ('solo', 'versus')
-  );
+revoke insert on table public.tetris_scores from anon, authenticated;
 
 revoke update, delete, truncate, references, trigger
   on table public.tetris_scores
